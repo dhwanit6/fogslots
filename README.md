@@ -11,28 +11,28 @@
 [![Tests](https://img.shields.io/badge/Tests-6%2F6%20Passing-0284c7?style=flat-square)](#verified-benchmarks--test-suite)
 [![License: MIT](https://img.shields.io/badge/License-MIT-334155?style=flat-square)](LICENSE)
 
-*A shared pure-Rust engine compiling to both browser WebAssembly and AWS ARM64 Graviton2 Lambdas — solving Delhi IGI winter fog cascades across 5 probabilistic visibility curves while formally verifying every flight dispatch and passenger entitlement with AWS Cedar.*
+_A shared pure-Rust engine compiling to both browser WebAssembly and AWS ARM64 Graviton2 Lambdas — solving Delhi IGI winter fog cascades across 5 probabilistic visibility curves while formally verifying every flight dispatch and passenger entitlement with AWS Cedar._
 
 </div>
 
 ---
 
 <!-- Drop screenshots at docs/occ-dispatch.png and docs/passenger-rights.png and uncomment below -->
-<!--
+
 | Airline OCC Dispatch · Visibility Fan & Time-Space Gantt | Consumer Passenger Rights · DGCA CAR + METAR Audit |
-| :---: | :---: |
-| ![OCC Dispatch](docs/occ-dispatch.png) | ![Passenger Rights](docs/passenger-rights.png) |
--->
+| :------------------------------------------------------: | :------------------------------------------------: |
+|          ![OCC Dispatch](docs/occ-dispatch.png)          |   ![Passenger Rights](docs/passenger-rights.png)   |
 
 ## The Problem
 
 Every winter, dense radiation fog drops **Delhi IGI (`VIDP`)** below CAT-IIIB landing (`50 m`) and LVTO takeoff (`125 m`) limits while Indian carriers operate under revised **DGCA CAR Section 7, Series J, Part III** Flight Duty Time Limitations (FDTL). Touching the `00:00–06:00 IST` night window caps a crew at **10 hours Flight Duty Period (FDP)** and **2 landings** — turning a single morning diversion to Jaipur (`JAI`) or Lucknow (`LKO`) into an afternoon cancellation cascade across Mumbai, Bengaluru, Hyderabad, and Kolkata.
 
-At the same time, stranded flyers face blanket *"fog / force majeure"* refusals at airport gates — even though **DGCA CAR Section 3, Series M, Part IV** mandates free meals, overnight hotel accommodation, and zero-fee refunds regardless of weather, and only waives cash compensation when meteorological minimums were genuinely breached.
+At the same time, stranded flyers face blanket _"fog / force majeure"_ refusals at airport gates — even though **DGCA CAR Section 3, Series M, Part IV** mandates free meals, overnight hotel accommodation, and zero-fee refunds regardless of weather, and only waives cash compensation when meteorological minimums were genuinely breached.
 
 **FOGSLOTS** tackles both sides of the disruption using one deterministic, formally verified Rust + AWS Cedar codebase:
+
 1. **OCC Dispatch Optimizer:** Computes robust Stage-1 recovery moves across 5 probabilistic RVR recovery curves, cutting expected cancellations by **72%–86%**, eliminating Jaipur/Lucknow tarmac diversions, and guaranteeing **0 DGCA FDTL/RVR violations**.
-2. **Passenger Rights & METAR Auditor:** Evaluates any disrupted flight against exact statutory DGCA Cedar policies + airport METAR visibility, flags suspect *"fog"* excuses when visibility was above operational minimums (`>= 175 m`), and generates a ready-to-send AirSewa / Duty Manager demand dossier.
+2. **Passenger Rights & METAR Auditor:** Evaluates any disrupted flight against exact statutory DGCA Cedar policies + airport METAR visibility, flags suspect _"fog"_ excuses when visibility was above operational minimums (`>= 175 m`), and generates a ready-to-send AirSewa / Duty Manager demand dossier.
 
 ---
 
@@ -80,20 +80,21 @@ flowchart LR
 
 All results below are measured directly from `cargo test --release -p fogslots-core -- --nocapture` with conservative, uninflated IROPS disruption weights (`6h` unplanned stranded cancellation, `4h` proactive Stage-1 pre-cancellation) and full formal AWS Cedar certification of every flight across all 5 visibility scenarios:
 
-| Hub Scale | Metric | Naive FIFO Dispatch | **FOGSLOTS + AWS Cedar** | Impact |
-| :--- | :--- | :---: | :---: | :---: |
-| **Focused Hub**<br/>*(10 Tails · 30 Flights)*<br/>`25.67 ms` release | Expected Cancellations | `14.90` | **`2.00`** | **`−86.6%`** |
-| | Jaipur / Lucknow Diversions | `4.00` | **`0.00`** | **`−100%`** |
-| | AWS Cedar FDTL / RVR Violations | `45` | **`0`** | **`−100%`** |
-| | Total Passenger Disruption | `19,697.7 h` | **`9,986.4 h`** | **`−49.3%`** |
-| | Passengers Rescued from Cancel | `0` | **`2,382 pax`** | **`+2,382`** |
-| **Full Delhi IGI Wave**<br/>*(60 Tails · 180 Flights)*<br/>`181.86 ms` release | Expected Cancellations | `69.3` | **`19.0`** | **`−72.6%`** |
-| | Jaipur / Lucknow Diversions | `18.0` | **`0.0`** | **`−100%`** |
-| | AWS Cedar FDTL / RVR Violations | `223` | **`0`** | **`−100%`** |
-| | Total Passenger Disruption | `100,362.2 h` | **`50,650.1 h`** | **`−49.5%`** |
-| | Passengers Rescued from Cancel | `0` | **`9,694 pax`** | **`+9,694`** |
+| Hub Scale                                                                      | Metric                          | Naive FIFO Dispatch | **FOGSLOTS + AWS Cedar** |    Impact    |
+| :----------------------------------------------------------------------------- | :------------------------------ | :-----------------: | :----------------------: | :----------: |
+| **Focused Hub**<br/>_(10 Tails · 30 Flights)_<br/>`25.67 ms` release           | Expected Cancellations          |       `14.90`       |        **`2.00`**        | **`−86.6%`** |
+|                                                                                | Jaipur / Lucknow Diversions     |       `4.00`        |        **`0.00`**        | **`−100%`**  |
+|                                                                                | AWS Cedar FDTL / RVR Violations |        `45`         |         **`0`**          | **`−100%`**  |
+|                                                                                | Total Passenger Disruption      |    `19,697.7 h`     |     **`9,986.4 h`**      | **`−49.3%`** |
+|                                                                                | Passengers Rescued from Cancel  |         `0`         |     **`2,382 pax`**      | **`+2,382`** |
+| **Full Delhi IGI Wave**<br/>_(60 Tails · 180 Flights)_<br/>`181.86 ms` release | Expected Cancellations          |       `69.3`        |        **`19.0`**        | **`−72.6%`** |
+|                                                                                | Jaipur / Lucknow Diversions     |       `18.0`        |        **`0.0`**         | **`−100%`**  |
+|                                                                                | AWS Cedar FDTL / RVR Violations |        `223`        |         **`0`**          | **`−100%`**  |
+|                                                                                | Total Passenger Disruption      |    `100,362.2 h`    |     **`50,650.1 h`**     | **`−49.5%`** |
+|                                                                                | Passengers Rescued from Cancel  |         `0`         |     **`9,694 pax`**      | **`+9,694`** |
 
 **Automated Verification:**
+
 - `cargo test --workspace`: **6 / 6 passing** (`5` in `fogslots-core`, `1` end-to-end Lambda & API test in `fogslots-lambdas`), including `fast_bounds_match_real_cedar_authorizer_100_percent` (exhaustive parity check across CAT ratings, origin/dest RVR, night/day windows, FDP limits, and 1–7 landings).
 - `wasm-pack build`: Clean `wasm32` build bundling real `cedar-policy v4.16.0` (`959.11 KB` gzipped).
 - `bun run lint` (`oxlint`) & `bun run build` (`tsc -b && vite build`): **0 warnings, 0 errors**.
@@ -103,7 +104,9 @@ All results below are measured directly from `cargo test --release -p fogslots-c
 ## Engineering Deep Dive
 
 ### 1. Two-Stage Stochastic Recovery & LVP Slot Sequencing (`solver.rs`)
+
 Instead of solving for one fragile point forecast, `solve_fogslots_comparison` optimizes Stage-1 here-and-now decisions across **5 weighted Delhi IGI visibility scenarios** (`70%` expected cost + `30%` worst-20% tail CVaR) using a zero-allocation integer-indexed `IndexedHub` / `FastPlan` and chronological discrete-event 15-minute runway slot queueing:
+
 - **Phase 0 · Ground Delay Program (GDP) Origin Holds:** Holds early inbound CAT-I flights at Mumbai/Bengaluru/Hyderabad/Kolkata gates until Delhi reaches `>= 550 m` RVR, eliminating Jaipur/Lucknow tarmac strandings and preserving DGCA Landing #1.
 - **Phase 1 · Crew-Report Slide (`06:05 IST` Daylight Escape):** Slides `05:40`/`05:50` reports past `06:00 IST` where first departure permits — legally escaping the `00:00–06:00` night cliff (`2 → 6` landings, `10h → 13h` FDP) at zero passenger delay.
 - **Phase 2 · CAT-IIIB ↔ CAT-I Hub Tail Swaps:** Reassigns `CAT-IIIB` (`50 m` landing / `125 m` LVTO) aircraft onto early Delhi trunk chains while shifting `CAT-I` aircraft onto post-fog daylight rotations.
@@ -111,19 +114,21 @@ Instead of solving for one fragile point forecast, `solve_fogslots_comparison` o
 - **Phase 4–6 · Flow-Continuous Pre-Cancels & Formal AWS Cedar Gate:** Only pre-cancels atomic round-trip shuttles when strictly net-positive, then formally certifies every operated leg across all 5 curves through the cached `cedar-policy` v4 Authorizer.
 
 ### 2. Formal Statutory Verification with AWS Cedar (`cedar_rules.rs`)
+
 Every operational and consumer rule is compiled as an explicit `.cedar` policy — zero LLM legal guessing:
 
-| Domain | Policy ID | Statutory Rule Encoded |
-| :--- | :--- | :--- |
-| **DGCA LVO (Sec 8)** | `forbid-dgca-cat1-landing-below-550m`<br/>`forbid-dgca-cat3b-landing-below-50m` | Enforces `550 m` CAT-I and `50 m` CAT-IIIB landing minimums (`400 m` / `125 m` LVTO takeoff). |
-| **DGCA FDTL (Sec 7)** | `forbid-dgca-fdtl-night-max-2-landings`<br/>`forbid-dgca-fdtl-night-fdp-over-10h` | Enforces revised 2025/26 night-window (`00:00–06:00 IST`) cap of 2 landings and `600 min` FDP. |
-| **DGCA FDTL (Sec 7)** | `forbid-dgca-fdtl-day-fdp-exceeded`<br/>`forbid-dgca-fdtl-day-max-6-landings` | Enforces `13h` daylight FDP with `−30 min` per landing above 2 (floor `11h`) and max 6 landings. |
-| **Passenger Care (Sec 3)** | `permit-dgca-3-4-1a/b/c-free-meals`<br/>`permit-dgca-3-4-2-overnight-hotel` | Triggers mandatory airport meals (`2h/3h/4h` by block time) and overnight hotel + transfers (`20:00–03:00` delay `>6h` or any delay `>24h`). |
-| **Refund & Cash (Sec 3)** | `permit-dgca-3-4-3-full-refund-or-rebook`<br/>`forbid-dgca-1-4-verified-force-majeure-cash` | Grants zero-fee refund/rebooking; waives cancellation cash payout *only* when official METAR confirms visibility `< 175 m`. |
+| Domain                     | Policy ID                                                                                   | Statutory Rule Encoded                                                                                                                       |
+| :------------------------- | :------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------- |
+| **DGCA LVO (Sec 8)**       | `forbid-dgca-cat1-landing-below-550m`<br/>`forbid-dgca-cat3b-landing-below-50m`             | Enforces `550 m` CAT-I and `50 m` CAT-IIIB landing minimums (`400 m` / `125 m` LVTO takeoff).                                                |
+| **DGCA FDTL (Sec 7)**      | `forbid-dgca-fdtl-night-max-2-landings`<br/>`forbid-dgca-fdtl-night-fdp-over-10h`           | Enforces revised 2025/26 night-window (`00:00–06:00 IST`) cap of 2 landings and `600 min` FDP.                                               |
+| **DGCA FDTL (Sec 7)**      | `forbid-dgca-fdtl-day-fdp-exceeded`<br/>`forbid-dgca-fdtl-day-max-6-landings`               | Enforces `13h` daylight FDP with `−30 min` per landing above 2 (floor `11h`) and max 6 landings.                                             |
+| **Passenger Care (Sec 3)** | `permit-dgca-3-4-1a/b/c-free-meals`<br/>`permit-dgca-3-4-2-overnight-hotel`                 | Triggers mandatory airport meals (`2h/3h/4h` by block time) and overnight hotel + transfers (`20:00–03:00` delay `>6h` or any delay `>24h`). |
+| **Refund & Cash (Sec 3)**  | `permit-dgca-3-4-3-full-refund-or-rebook`<br/>`forbid-dgca-1-4-verified-force-majeure-cash` | Grants zero-fee refund/rebooking; waives cancellation cash payout _only_ when official METAR confirms visibility `< 175 m`.                  |
 
 ### 3. Unified OCC ↔ Passenger Rights Workflow (`web/`)
+
 - **OCC Dispatch:** Toggle `Naive FIFO` vs `FOGSLOTS + Cedar`, switch between `30 Flt Hub` and `180 Flt Delhi Wave`, inspect individual flight pills for FDTL clocks and LVP slot delays, and click **`Check Passenger Claim →`** to pre-load that exact flight into the Passenger Rights verifier.
-- **Passenger Rights:** Includes 3 real Indian winter presets (Overnight Fog Delay, Suspect *"Fog"* Cancellation with `600 m` METAR, Overbooked Denied Boarding), live entitlement cards, and 1-click Copy / Download AirSewa demand dossier.
+- **Passenger Rights:** Includes 3 real Indian winter presets (Overnight Fog Delay, Suspect _"Fog"_ Cancellation with `600 m` METAR, Overbooked Denied Boarding), live entitlement cards, and 1-click Copy / Download AirSewa demand dossier.
 
 ---
 
@@ -138,6 +143,7 @@ Every operational and consumer rule is compiled as an explicit `.cedar` policy �
 ## Quickstart
 
 ### Local Development (Browser WASM — Zero Cloud Setup Needed)
+
 ```bash
 # Prerequisites: Rust (with wasm32-unknown-unknown target), wasm-pack, Bun >= 1.2
 
@@ -157,6 +163,7 @@ bun run dev
 ```
 
 ### Deploy AWS Serverless Backend (Optional)
+
 ```bash
 # Prerequisites: AWS CLI, AWS SAM CLI, cargo-lambda
 cd infra
