@@ -1,0 +1,16 @@
+# Rust build artifacts
+/target
+
+# Web / Bun / Vite / generated WASM pkg
+web/node_modules
+web/dist
+web/src/wasm
+*.local
+
+# AWS SAM
+.aws-sam/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/

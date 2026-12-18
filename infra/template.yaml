@@ -1,0 +1,140 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  FOGSLOTS — Two-Stage Stochastic Winter Fog Aviation Recovery & DGCA Passenger
+  Rights Engine verified by AWS Cedar on Rust ARM64 Lambdas & Step Functions.
+
+Globals:
+  Function:
+    Runtime: provided.al2023
+    Architectures:
+      - arm64
+    MemorySize: 512
+    Timeout: 15
+
+Resources:
+  FogslotsHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+          - "*"
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+        AllowHeaders:
+          - content-type
+
+  CedarAuditTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: fogslots-cedar-audit
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: incident_id
+          AttributeType: S
+        - AttributeName: timestamp
+          AttributeType: S
+      KeySchema:
+        - AttributeName: incident_id
+          KeyType: HASH
+        - AttributeName: timestamp
+          KeyType: RANGE
+
+  MetarIngestFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: rust-cargolambda
+      BuildProperties:
+        Binary: metar_ingest
+    Properties:
+      CodeUri: ../
+      Handler: bootstrap
+      Events:
+        GetMetar:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FogslotsHttpApi
+            Path: /metar
+            Method: GET
+
+  ScenarioWorkerFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: rust-cargolambda
+      BuildProperties:
+        Binary: scenario_worker
+    Properties:
+      CodeUri: ../
+      Handler: bootstrap
+      MemorySize: 1024
+
+  SolveApiFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: rust-cargolambda
+      BuildProperties:
+        Binary: solve_api
+    Properties:
+      CodeUri: ../
+      Handler: bootstrap
+      MemorySize: 1024
+      Environment:
+        Variables:
+          AUDIT_TABLE: !Ref CedarAuditTable
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref CedarAuditTable
+      Events:
+        PostSolve:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FogslotsHttpApi
+            Path: /solve
+            Method: POST
+
+  PassengerRightsFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: rust-cargolambda
+      BuildProperties:
+        Binary: passenger_rights_api
+    Properties:
+      CodeUri: ../
+      Handler: bootstrap
+      Environment:
+        Variables:
+          AUDIT_TABLE: !Ref CedarAuditTable
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref CedarAuditTable
+      Events:
+        PostRights:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FogslotsHttpApi
+            Path: /passenger-rights
+            Method: POST
+
+  FogslotsStateMachine:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Type: EXPRESS
+      DefinitionUri: statemachine.asl.json
+      DefinitionSubstitutions:
+        ScenarioWorkerFunctionArn: !GetAtt ScenarioWorkerFunction.Arn
+      Policies:
+        - LambdaInvokePolicy:
+            FunctionName: !Ref ScenarioWorkerFunction
+
+Outputs:
+  ApiBaseUrl:
+    Description: Live AWS HTTP API Gateway Base URL for FOGSLOTS frontend
+    Value: !Sub "https://${FogslotsHttpApi}.execute-api.${AWS::Region}.amazonaws.com"
+  StateMachineArn:
+    Description: ARN of the 5-Scenario Parallel Cedar Recourse Express State Machine
+    Value: !Ref FogslotsStateMachine
+  CedarAuditTableName:
+    Description: DynamoDB Table for immutable AWS Cedar PERMIT/FORBID audit logs
+    Value: !Ref CedarAuditTable

@@ -1,0 +1,26 @@
+{
+  "Comment": "FOGSLOTS: 5-Scenario Parallel Stochastic Visibility Recourse + AWS Cedar Verification",
+  "StartAt": "EvaluateVisibilityScenarios",
+  "States": {
+    "EvaluateVisibilityScenarios": {
+      "Type": "Map",
+      "ItemsPath": "$.scenario_tasks",
+      "MaxConcurrency": 5,
+      "ItemProcessor": {
+        "ProcessorConfig": {
+          "Mode": "INLINE"
+        },
+        "StartAt": "RunCedarScenarioWorker",
+        "States": {
+          "RunCedarScenarioWorker": {
+            "Type": "Task",
+            "Resource": "${ScenarioWorkerFunctionArn}",
+            "End": true
+          }
+        }
+      },
+      "ResultPath": "$.scenario_results",
+      "End": true
+    }
+  }
+}

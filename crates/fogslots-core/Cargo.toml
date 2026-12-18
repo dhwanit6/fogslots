@@ -1,0 +1,10 @@
+[package]
+name = "fogslots-core"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+# Real AWS Cedar engine with default-features=false so it compiles cleanly to BOTH wasm32 and ARM64 Linux Lambda
+cedar-policy = { version = "4", default-features = false }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"

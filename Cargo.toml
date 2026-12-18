@@ -1,0 +1,11 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/fogslots-core",
+    "crates/fogslots-wasm",
+    "crates/fogslots-lambdas",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"

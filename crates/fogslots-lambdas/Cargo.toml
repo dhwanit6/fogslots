@@ -1,0 +1,28 @@
+[package]
+name = "fogslots-lambdas"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+fogslots-core = { path = "../fogslots-core" }
+lambda_runtime = "0.13"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1.0", features = ["macros", "rt-multi-thread"] }
+
+[[bin]]
+name = "metar_ingest"
+path = "src/bin/metar_ingest.rs"
+
+[[bin]]
+name = "scenario_worker"
+path = "src/bin/scenario_worker.rs"
+
+[[bin]]
+name = "solve_api"
+path = "src/bin/solve_api.rs"
+
+[[bin]]
+name = "passenger_rights_api"
+path = "src/bin/passenger_rights_api.rs"
